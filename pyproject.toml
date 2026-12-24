@@ -26,14 +26,16 @@ dev = [
 # group is installed. `uv sync` gives the GPU build, which also runs on the CPU:
 # as the default, a plain sync cannot take the GPU away from the trimmer. For the
 # small CPU build use `uv sync --no-group gpu --group cpu`.
-# On Windows cuDNN comes with torch (CUDA 12, below). A second one, for CUDA 13,
-# stops any program that loads ONNX Runtime first and torch after it.
+# macOS has no GPU build and gets the CPU one either way.
+# On Windows, up to Python 3.13, cuDNN comes with torch (CUDA 12, below). A second
+# one, for CUDA 13, stops any program that loads ONNX Runtime first and torch after it.
 # ONNX Runtime also needs cuBLAS, which only the cudnn extra brings: hence its own line.
 [dependency-groups]
 cpu = ["onnxruntime>=1.17.0"]
 gpu = [
-    "onnxruntime-gpu[cuda]>=1.21.0",
-    "onnxruntime-gpu[cudnn]>=1.21.0; sys_platform != 'win32'",
+    "onnxruntime>=1.17.0; sys_platform == 'darwin'",
+    "onnxruntime-gpu[cuda]>=1.21.0; sys_platform != 'darwin'",
+    "onnxruntime-gpu[cudnn]>=1.21.0; (sys_platform != 'win32' and sys_platform != 'darwin') or (sys_platform == 'win32' and python_version >= '3.14')",
     "nvidia-cublas>=13,<14; sys_platform == 'win32' and python_version >= '3.11'",
 ]
 
@@ -41,9 +43,10 @@ gpu = [
 default-groups = ["gpu"]
 conflicts = [[{ group = "cpu" }, { group = "gpu" }]]
 
-# On Windows, PyPI has torch for the CPU only. This index stops at torch 2.6.
+# On Windows, PyPI has torch for the CPU only. This index stops at torch 2.6, which
+# has no build for Python 3.14: there torch comes from PyPI, without the GPU.
 [tool.uv.sources]
-torch = [{ index = "pytorch-cu124", marker = "sys_platform == 'win32'" }]
+torch = [{ index = "pytorch-cu124", marker = "sys_platform == 'win32' and python_version < '3.14'" }]
 
 [[tool.uv.index]]
 name = "pytorch-cu124"
