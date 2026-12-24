@@ -14,7 +14,8 @@ resolution-markers = [
     "python_full_version == '3.11.*' and sys_platform == 'win32'",
     "python_full_version == '3.11.*' and sys_platform == 'emscripten'",
     "python_full_version == '3.11.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.11'",
+    "python_full_version < '3.11' and sys_platform == 'win32'",
+    "python_full_version < '3.11' and sys_platform != 'win32'",
 ]
 conflicts = [[
     { package = "redsan-doc-trimmer", group = "cpu" },
@@ -34,7 +35,8 @@ dependencies = [
     { name = "psutil" },
     { name = "pyyaml" },
     { name = "safetensors" },
-    { name = "torch" },
+    { name = "torch", version = "2.6.0+cu124", source = { registry = "https://download.pytorch.org/whl/cu124" }, marker = "sys_platform == 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "torch", version = "2.14.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/f5/b5/1d3ed029ac71d3f2961346829a268da923698e9fd63f218f78841f216bfd/accelerate-1.15.0.tar.gz", hash = "sha256:5654f8c5eaa0d4fa68b33e287a97765da6849bf6d51dcac874e73fbbddfb6134", size = 422615, upload-time = "2026-09-09T13:04:49.078Z" }
 wheels = [
@@ -448,7 +450,7 @@ name = "cuda-bindings"
 version = "13.4.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cuda-pathfinder" },
+    { name = "cuda-pathfinder", marker = "(python_full_version < '3.11' and sys_platform == 'emscripten') or (sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'emscripten' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/71/f2/b60bb30e5e9222373b514470fb68e1646d43f318ed074fa2464e621ef9e9/cuda_bindings-13.4.2-cp310-cp310-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:6a59dc6ce2c5691f7de017751ff3dbf510decf8772eaba9b0516f84da233fb35", size = 6507901, upload-time = "2026-09-17T22:05:45.816Z" },
@@ -494,43 +496,43 @@ wheels = [
 
 [package.optional-dependencies]
 cublas = [
-    { name = "nvidia-cublas", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
-    { name = "nvidia-cuda-nvrtc", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-cublas", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-cuda-nvrtc", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 cudart = [
-    { name = "nvidia-cuda-runtime", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-cuda-runtime", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 cufft = [
-    { name = "nvidia-cufft", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
-    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-cufft", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 cufile = [
     { name = "nvidia-cufile", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 cupti = [
-    { name = "nvidia-cuda-cupti", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-cuda-cupti", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 curand = [
-    { name = "nvidia-curand", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-curand", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 cusolver = [
-    { name = "nvidia-cublas", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
-    { name = "nvidia-cusolver", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
-    { name = "nvidia-cusparse", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
-    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-cublas", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-cusolver", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-cusparse", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 cusparse = [
-    { name = "nvidia-cusparse", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
-    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-cusparse", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 nvjitlink = [
-    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 nvrtc = [
-    { name = "nvidia-cuda-nvrtc", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-cuda-nvrtc", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 nvtx = [
-    { name = "nvidia-nvtx", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-nvtx", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 
 [[package]]
@@ -1397,7 +1399,8 @@ name = "networkx"
 version = "3.4.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version < '3.11'",
+    "python_full_version < '3.11' and sys_platform == 'win32'",
+    "python_full_version < '3.11' and sys_platform != 'win32'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/fd/1d/06475e1cd5264c0b870ea2cc6fdb3e37177c1e565c43f56ff17a10e3937f/networkx-3.4.2.tar.gz", hash = "sha256:307c3669428c5362aab27c8a1260aa8f47c4e91d3891f48be0141738d8d053e1", size = 2151368, upload-time = "2024-10-21T12:39:38.695Z" }
 wheels = [
@@ -1432,7 +1435,8 @@ name = "numpy"
 version = "2.2.6"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version < '3.11'",
+    "python_full_version < '3.11' and sys_platform == 'win32'",
+    "python_full_version < '3.11' and sys_platform != 'win32'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/76/21/7d2a95e4bba9dc13d043ee156a356c0a8f0c6309dff6b21b4d71a073b8a8/numpy-2.2.6.tar.gz", hash = "sha256:e29554e2bef54a90aa5cc07da6ce955accb83f21ab5de01a62c8478897b264fd", size = 20276440, upload-time = "2025-05-17T22:38:04.611Z" }
 wheels = [
@@ -1665,7 +1669,7 @@ name = "nvidia-cublas"
 version = "13.1.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cuda-nvrtc" },
+    { name = "nvidia-cuda-nvrtc", marker = "(python_full_version < '3.11' and sys_platform == 'emscripten') or (python_full_version >= '3.11' and sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'emscripten' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a7/a1/0bd24ee8c8d03adac032fd2909426a00c88f8c57961b1277ded97f91119f/nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:b7a210458267ac818974c53038fbec2e969d5c99f305ab15c72522fa9f001dd5", size = 542848918, upload-time = "2026-04-08T18:46:22.985Z" },
@@ -1678,7 +1682,7 @@ name = "nvidia-cublas-cu12"
 version = "12.9.2.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cuda-nvrtc-cu12", marker = "python_full_version < '3.11'" },
+    { name = "nvidia-cuda-nvrtc-cu12", marker = "python_full_version < '3.11' and sys_platform != 'win32'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f7/a2/c96163a0fff1839c0c9548bbdeae7b853b867009e33b9b9264adc238b1cf/nvidia_cublas_cu12-12.9.2.10-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:5572131a59c3eebeeb1c4c8144f772d49372c20124916e072a0e3fc30df421d5", size = 575012079, upload-time = "2026-04-08T18:51:47.303Z" },
@@ -1741,7 +1745,7 @@ name = "nvidia-cudnn-cu12"
 version = "9.27.0.42"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas-cu12", marker = "python_full_version < '3.11'" },
+    { name = "nvidia-cublas-cu12", marker = "python_full_version < '3.11' and sys_platform != 'win32'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e4/4b/26e6309b205085e9aa8074887e81fa3603da24c51fd75e0dcaaaff0b9e0f/nvidia_cudnn_cu12-9.27.0.42-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:5bc22243563107ea06aa60f9116ad800063d5f4617cc75bc6670d5db78d9f336", size = 772694764, upload-time = "2026-09-29T23:39:53.164Z" },
@@ -1754,7 +1758,7 @@ name = "nvidia-cudnn-cu13"
 version = "9.24.0.43"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas" },
+    { name = "nvidia-cublas", marker = "(python_full_version < '3.11' and sys_platform == 'emscripten') or (sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'emscripten' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ca/30/7c257e3d5cb4fecb147b93895c66e29c93f8e76d74b45bb418ff0587c4ec/nvidia_cudnn_cu13-9.24.0.43-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:a6812a554a1ff0413e9c52b84c26c050380649ab9615f9c16bded368ce9f421f", size = 650976863, upload-time = "2026-07-02T16:23:39.248Z" },
@@ -1767,7 +1771,7 @@ name = "nvidia-cufft"
 version = "12.0.0.61"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-nvjitlink", marker = "(python_full_version < '3.11' and sys_platform == 'emscripten') or (python_full_version >= '3.11' and sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'emscripten' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8b/ae/f417a75c0259e85c1d2f83ca4e960289a5f814ed0cea74d18c353d3e989d/nvidia_cufft-12.0.0.61-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:2708c852ef8cd89d1d2068bdbece0aa188813a0c934db3779b9b1faa8442e5f5", size = 214053554, upload-time = "2025-09-04T08:31:38.196Z" },
@@ -1822,9 +1826,9 @@ name = "nvidia-cusolver"
 version = "12.0.4.66"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas" },
-    { name = "nvidia-cusparse" },
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-cublas", marker = "(python_full_version < '3.11' and sys_platform == 'emscripten') or (sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'emscripten' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-cusparse", marker = "(python_full_version < '3.11' and sys_platform == 'emscripten') or (sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'emscripten' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-nvjitlink", marker = "(python_full_version < '3.11' and sys_platform == 'emscripten') or (sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'emscripten' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c8/c3/b30c9e935fc01e3da443ec0116ed1b2a009bb867f5324d3f2d7e533e776b/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:02c2457eaa9e39de20f880f4bd8820e6a1cfb9f9a34f820eb12a155aa5bc92d2", size = 223467760, upload-time = "2025-09-04T08:33:04.222Z" },
@@ -1837,7 +1841,7 @@ name = "nvidia-cusparse"
 version = "12.6.3.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-nvjitlink", marker = "(python_full_version < '3.11' and sys_platform == 'emscripten') or (sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'emscripten' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f8/94/5c26f33738ae35276672f12615a64bd008ed5be6d1ebcb23579285d960a9/nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:80bcc4662f23f1054ee334a15c72b8940402975e0eab63178fc7e670aa59472c", size = 162155568, upload-time = "2025-09-04T08:33:42.864Z" },
@@ -1948,7 +1952,8 @@ name = "onnxruntime"
 version = "1.23.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version < '3.11'",
+    "python_full_version < '3.11' and sys_platform == 'win32'",
+    "python_full_version < '3.11' and sys_platform != 'win32'",
 ]
 dependencies = [
     { name = "coloredlogs", marker = "python_full_version < '3.11'" },
@@ -1956,7 +1961,8 @@ dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "packaging", marker = "python_full_version < '3.11'" },
     { name = "protobuf", marker = "python_full_version < '3.11'" },
-    { name = "sympy", marker = "python_full_version < '3.11'" },
+    { name = "sympy", version = "1.13.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu') or (python_full_version >= '3.11' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "sympy", version = "1.14.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu') or (python_full_version >= '3.11' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/35/d6/311b1afea060015b56c742f3531168c1644650767f27ef40062569960587/onnxruntime-1.23.2-cp310-cp310-macosx_13_0_arm64.whl", hash = "sha256:a7730122afe186a784660f6ec5807138bf9d792fa1df76556b27307ea9ebcbe3", size = 17195934, upload-time = "2025-10-27T23:06:14.143Z" },
@@ -2040,7 +2046,8 @@ name = "onnxruntime-gpu"
 version = "1.23.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version < '3.11'",
+    "python_full_version < '3.11' and sys_platform == 'win32'",
+    "python_full_version < '3.11' and sys_platform != 'win32'",
 ]
 dependencies = [
     { name = "coloredlogs", marker = "python_full_version < '3.11'" },
@@ -2048,7 +2055,8 @@ dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "packaging", marker = "python_full_version < '3.11'" },
     { name = "protobuf", marker = "python_full_version < '3.11'" },
-    { name = "sympy", marker = "python_full_version < '3.11'" },
+    { name = "sympy", version = "1.13.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-gpu') or (python_full_version >= '3.11' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "sympy", version = "1.14.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-gpu') or (python_full_version >= '3.11' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/cb/ae/39283748c68a96be4f5f8a9561e0e3ca92af1eae6c2b1c07fb1da5f65cd1/onnxruntime_gpu-1.23.2-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:18de50c6c8eea50acc405ea13d299aec593e46478d7a22cd32cdbbdf7c42899d", size = 300525411, upload-time = "2025-10-22T16:56:08.415Z" },
@@ -2070,7 +2078,7 @@ cuda = [
     { name = "nvidia-curand-cu12", marker = "python_full_version < '3.11'" },
 ]
 cudnn = [
-    { name = "nvidia-cudnn-cu12", marker = "python_full_version < '3.11'" },
+    { name = "nvidia-cudnn-cu12", marker = "python_full_version < '3.11' and sys_platform != 'win32'" },
 ]
 
 [[package]]
@@ -2125,7 +2133,7 @@ cuda = [
     { name = "nvidia-curand", marker = "python_full_version >= '3.11'" },
 ]
 cudnn = [
-    { name = "nvidia-cudnn-cu13", marker = "python_full_version >= '3.11'" },
+    { name = "nvidia-cudnn-cu13", marker = "python_full_version >= '3.11' and sys_platform != 'win32'" },
 ]
 
 [[package]]
@@ -2159,7 +2167,8 @@ name = "pandas"
 version = "2.3.3"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version < '3.11'",
+    "python_full_version < '3.11' and sys_platform == 'win32'",
+    "python_full_version < '3.11' and sys_platform != 'win32'",
 ]
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
@@ -2814,7 +2823,8 @@ dependencies = [
     { name = "pydantic" },
     { name = "scikit-learn", version = "1.7.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
     { name = "scikit-learn", version = "1.9.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
-    { name = "torch" },
+    { name = "torch", version = "2.6.0+cu124", source = { registry = "https://download.pytorch.org/whl/cu124" }, marker = "sys_platform == 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "torch", version = "2.14.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
     { name = "tqdm" },
     { name = "transformers" },
 ]
@@ -2831,8 +2841,11 @@ cpu = [
     { name = "onnxruntime", version = "1.30.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra == 'group-18-redsan-doc-trimmer-cpu') or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 gpu = [
-    { name = "onnxruntime-gpu", version = "1.23.2", source = { registry = "https://pypi.org/simple" }, extra = ["cuda", "cudnn"], marker = "(python_full_version < '3.11' and extra == 'group-18-redsan-doc-trimmer-gpu') or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
-    { name = "onnxruntime-gpu", version = "1.30.0", source = { registry = "https://pypi.org/simple" }, extra = ["cuda", "cudnn"], marker = "(python_full_version >= '3.11' and extra == 'group-18-redsan-doc-trimmer-gpu') or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "nvidia-cublas", marker = "python_full_version >= '3.11' and sys_platform == 'win32'" },
+    { name = "onnxruntime-gpu", version = "1.23.2", source = { registry = "https://pypi.org/simple" }, extra = ["cuda"], marker = "(python_full_version < '3.11' and extra == 'group-18-redsan-doc-trimmer-gpu') or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "onnxruntime-gpu", version = "1.23.2", source = { registry = "https://pypi.org/simple" }, extra = ["cudnn"], marker = "(python_full_version < '3.11' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-gpu') or (python_full_version >= '3.11' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "onnxruntime-gpu", version = "1.30.0", source = { registry = "https://pypi.org/simple" }, extra = ["cuda"], marker = "(python_full_version >= '3.11' and extra == 'group-18-redsan-doc-trimmer-gpu') or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "onnxruntime-gpu", version = "1.30.0", source = { registry = "https://pypi.org/simple" }, extra = ["cudnn"], marker = "(python_full_version >= '3.11' and sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-gpu') or (python_full_version < '3.11' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 
 [package.metadata]
@@ -2845,7 +2858,8 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.3.0" },
     { name = "scikit-learn", specifier = ">=1.4.0" },
-    { name = "torch", specifier = ">=2.2.0" },
+    { name = "torch", marker = "sys_platform != 'win32'", specifier = ">=2.2.0" },
+    { name = "torch", marker = "sys_platform == 'win32'", specifier = ">=2.2.0", index = "https://download.pytorch.org/whl/cu124" },
     { name = "tqdm", specifier = ">=4.66.0" },
     { name = "transformers", specifier = ">=4.40.0,<5.0.0" },
 ]
@@ -2853,7 +2867,11 @@ provides-extras = ["dev"]
 
 [package.metadata.requires-dev]
 cpu = [{ name = "onnxruntime", specifier = ">=1.17.0" }]
-gpu = [{ name = "onnxruntime-gpu", extras = ["cuda", "cudnn"], specifier = ">=1.21.0" }]
+gpu = [
+    { name = "nvidia-cublas", marker = "python_full_version >= '3.11' and sys_platform == 'win32'", specifier = ">=13,<14" },
+    { name = "onnxruntime-gpu", extras = ["cuda"], specifier = ">=1.21.0" },
+    { name = "onnxruntime-gpu", extras = ["cudnn"], marker = "sys_platform != 'win32'", specifier = ">=1.21.0" },
+]
 
 [[package]]
 name = "regex"
@@ -3061,7 +3079,8 @@ name = "scikit-learn"
 version = "1.7.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version < '3.11'",
+    "python_full_version < '3.11' and sys_platform == 'win32'",
+    "python_full_version < '3.11' and sys_platform != 'win32'",
 ]
 dependencies = [
     { name = "joblib", marker = "python_full_version < '3.11' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
@@ -3181,7 +3200,8 @@ name = "scipy"
 version = "1.15.3"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version < '3.11'",
+    "python_full_version < '3.11' and sys_platform == 'win32'",
+    "python_full_version < '3.11' and sys_platform != 'win32'",
 ]
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
@@ -3422,10 +3442,40 @@ wheels = [
 
 [[package]]
 name = "sympy"
+version = "1.13.1"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.14' and sys_platform == 'win32'",
+    "python_full_version == '3.13.*' and sys_platform == 'win32'",
+    "python_full_version == '3.12.*' and sys_platform == 'win32'",
+    "python_full_version == '3.11.*' and sys_platform == 'win32'",
+    "python_full_version < '3.11' and sys_platform == 'win32'",
+]
+dependencies = [
+    { name = "mpmath", marker = "sys_platform == 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ca/99/5a5b6f19ff9f083671ddf7b9632028436167cd3d33e11015754e41b249a4/sympy-1.13.1.tar.gz", hash = "sha256:9cebf7e04ff162015ce31c9c6c9144daa34a93bd082f54fd8f12deca4f47515f", size = 7533040, upload-time = "2024-07-19T09:26:51.238Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b2/fe/81695a1aa331a842b582453b605175f419fe8540355886031328089d840a/sympy-1.13.1-py3-none-any.whl", hash = "sha256:db36cdc64bf61b9b24578b6f7bab1ecdd2452cf008f34faa33776680c26d66f8", size = 6189177, upload-time = "2024-07-19T09:26:48.863Z" },
+]
+
+[[package]]
+name = "sympy"
 version = "1.14.0"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.14' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.13.*' and sys_platform == 'emscripten'",
+    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
+    "python_full_version == '3.13.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.11.*' and sys_platform == 'emscripten'",
+    "python_full_version == '3.11.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11' and sys_platform != 'win32'",
+]
 dependencies = [
-    { name = "mpmath" },
+    { name = "mpmath", marker = "sys_platform != 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/83/d3/803453b36afefb7c2bb238361cd4ae6125a569b4db67cd9e79846ba2d68c/sympy-1.14.0.tar.gz", hash = "sha256:d3d3fe8df1e5a0b42f0e7bdf50541697dbe7d23746e894990c030e2b05e72517", size = 7793921, upload-time = "2025-04-27T18:05:01.611Z" }
 wheels = [
@@ -3527,24 +3577,68 @@ wheels = [
 
 [[package]]
 name = "torch"
+version = "2.6.0+cu124"
+source = { registry = "https://download.pytorch.org/whl/cu124" }
+resolution-markers = [
+    "python_full_version >= '3.14' and sys_platform == 'win32'",
+    "python_full_version == '3.13.*' and sys_platform == 'win32'",
+    "python_full_version == '3.12.*' and sys_platform == 'win32'",
+    "python_full_version == '3.11.*' and sys_platform == 'win32'",
+    "python_full_version < '3.11' and sys_platform == 'win32'",
+]
+dependencies = [
+    { name = "filelock", marker = "sys_platform == 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "fsspec", marker = "sys_platform == 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "jinja2", marker = "sys_platform == 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "networkx", version = "3.4.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and sys_platform == 'win32') or (python_full_version >= '3.11' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and sys_platform == 'win32') or (python_full_version < '3.11' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "setuptools", marker = "(python_full_version >= '3.12' and sys_platform == 'win32') or (python_full_version < '3.12' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform != 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "sympy", version = "1.13.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "typing-extensions", marker = "sys_platform == 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/cu124/torch-2.6.0%2Bcu124-cp310-cp310-linux_x86_64.whl", hash = "sha256:7f2ba7f7c0459320a521696f6b5bccc187f59890b23c9dfb6c49b0b87c6bfc97", upload-time = "2025-01-30T00:53:02Z" },
+    { url = "https://download-r2.pytorch.org/whl/cu124/torch-2.6.0%2Bcu124-cp310-cp310-win_amd64.whl", hash = "sha256:7cc45c5b39d74875cfafe908b7f55c544147cc16b01e795feb2fe766583efe78", upload-time = "2025-01-30T00:53:32Z" },
+    { url = "https://download-r2.pytorch.org/whl/cu124/torch-2.6.0%2Bcu124-cp311-cp311-linux_x86_64.whl", hash = "sha256:d4c3e9a8d31a7c0fcbb9da17c31a1917e1fac26c566a4cfbd8c9568ad7cade79", upload-time = "2025-01-30T00:55:01Z" },
+    { url = "https://download-r2.pytorch.org/whl/cu124/torch-2.6.0%2Bcu124-cp311-cp311-win_amd64.whl", hash = "sha256:6a1fb2714e9323f11edb6e8abf7aad5f79e45ad25c081cde87681a18d99c29eb", upload-time = "2025-01-30T00:55:31Z" },
+    { url = "https://download-r2.pytorch.org/whl/cu124/torch-2.6.0%2Bcu124-cp312-cp312-linux_x86_64.whl", hash = "sha256:a393b506844035c0dac2f30ea8478c343b8e95a429f06f3b3cadfc7f53adb597", upload-time = "2025-01-30T00:57:08Z" },
+    { url = "https://download-r2.pytorch.org/whl/cu124/torch-2.6.0%2Bcu124-cp312-cp312-win_amd64.whl", hash = "sha256:3313061c1fec4c7310cf47944e84513dcd27b6173b72a349bb7ca68d0ee6e9c0", upload-time = "2025-01-30T00:57:40Z" },
+    { url = "https://download-r2.pytorch.org/whl/cu124/torch-2.6.0%2Bcu124-cp313-cp313-linux_x86_64.whl", hash = "sha256:0f3bc53c988ce9568cd876a2a5316761e84a8704135ec8068f5f81b4417979cb", upload-time = "2025-01-30T00:59:14Z" },
+    { url = "https://download-r2.pytorch.org/whl/cu124/torch-2.6.0%2Bcu124-cp313-cp313-win_amd64.whl", hash = "sha256:519330eef09534acad8110b6f423d2fe58c1d8e9ada999ed077a637a0021f908", upload-time = "2025-01-30T00:59:45Z" },
+    { url = "https://download-r2.pytorch.org/whl/cu124/torch-2.6.0%2Bcu124-cp313-cp313t-linux_x86_64.whl", hash = "sha256:35cba404c0d742406cdcba1609085874bc60facdfbc50e910c47a92405fef44c", upload-time = "2025-01-30T01:01:25Z" },
+]
+
+[[package]]
+name = "torch"
 version = "2.14.0"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.14' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.13.*' and sys_platform == 'emscripten'",
+    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
+    "python_full_version == '3.13.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.11.*' and sys_platform == 'emscripten'",
+    "python_full_version == '3.11.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11' and sys_platform != 'win32'",
+]
 dependencies = [
     { name = "cuda-bindings", marker = "(python_full_version < '3.15' and sys_platform == 'linux') or (python_full_version >= '3.15' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
     { name = "cuda-toolkit", extra = ["cublas", "cudart", "cufft", "cufile", "cupti", "curand", "cusolver", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "sys_platform == 'linux' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
-    { name = "filelock" },
-    { name = "fsspec" },
-    { name = "jinja2" },
-    { name = "networkx", version = "3.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
-    { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "filelock", marker = "sys_platform != 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "fsspec", marker = "sys_platform != 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "jinja2", marker = "sys_platform != 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "networkx", version = "3.4.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and sys_platform != 'win32') or (python_full_version >= '3.11' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and sys_platform != 'win32') or (python_full_version < '3.11' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform == 'win32' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
     { name = "nvidia-cudnn-cu13", marker = "sys_platform == 'linux' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
     { name = "nvidia-cusparselt-cu13", marker = "sys_platform == 'linux' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
     { name = "nvidia-nccl-cu13", marker = "sys_platform == 'linux' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
     { name = "nvidia-nvshmem-cu13", marker = "sys_platform == 'linux' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
-    { name = "setuptools" },
-    { name = "sympy" },
+    { name = "setuptools", marker = "sys_platform != 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
+    { name = "sympy", version = "1.14.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
     { name = "triton", marker = "(python_full_version < '3.15' and sys_platform == 'linux') or (python_full_version >= '3.15' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu') or (sys_platform != 'linux' and extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
-    { name = "typing-extensions" },
+    { name = "typing-extensions", marker = "sys_platform != 'win32' or (extra == 'group-18-redsan-doc-trimmer-cpu' and extra == 'group-18-redsan-doc-trimmer-gpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/76/28/14c2462ade87a149a794cfb1fbff9c9810638afbaf67122d9bc116270069/torch-2.14.0-cp310-cp310-macosx_14_0_arm64.whl", hash = "sha256:2fb30099be1fec9d163a6dd05ace176305ce8cf914b4d7a5f4f6d7a326aa4b60", size = 127245743, upload-time = "2026-09-02T13:42:48.266Z" },

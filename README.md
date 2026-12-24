@@ -126,8 +126,7 @@ git clone https://github.com/FrancescoMonti-source/edsan-doc-trimmer.git
 cd edsan-doc-trimmer
 
 # Setup Python environment
-uv venv
-uv pip install -e ".[dev]"
+uv sync --extra dev
 ```
 
 ### Running Tests
@@ -161,7 +160,7 @@ For CUDA on Windows/Linux, replace the CPU package in the Python environment use
 
 To never run on the CPU, set `EDSAN_TRIMMER_DEVICE=gpu`. It picks the first GPU provider available (CUDA, OpenVINO, DirectML, MIGraphX; dedicated or integrated) and the worker stops with an error instead of falling back to CPU when none is available or it fails to initialize.
 
-ONNX Runtime's CPU, GPU and OpenVINO packages share one module name, so a Python environment can hold only one of them. With uv, `uv sync` installs the CPU build; on an NVIDIA machine run `uv sync --no-group cpu --group gpu --extra dev`.
+ONNX Runtime's CPU, GPU and OpenVINO packages share one module name, so a Python environment can hold only one of them. With uv, `uv sync --extra dev` installs the GPU build, which also runs on the CPU; for the CPU build alone run `uv sync --no-group gpu --group cpu --extra dev`. On Windows, uv takes torch 2.6 for CUDA 12.4 from PyTorch's own index, because PyPI only has the CPU build there, and leaves out the cuDNN wheel for CUDA 13, which clashes with that torch. ONNX Runtime then uses the cuDNN that comes with torch.
 
 In `auto` mode, missing GPU providers are normal: the worker silently selects an available GPU or CPU. Explicit requests for unavailable providers (`cuda`, `openvino`, etc.) warn and fall back to CPU, while `gpu` mode errors if no GPU provider can run. A GPU provider that fails during initialization or inference also generates a warning before falling back to CPU. Table results include `TRIM_EXECUTION_PROVIDER`; character-vector results carry the provider as an attribute.
 
