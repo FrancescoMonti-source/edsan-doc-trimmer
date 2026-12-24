@@ -71,10 +71,11 @@ PROVIDER_INSTALL_HINTS = {
 }
 RUNTIME_NOTICE_PREFIX = "EDSAN_TRIMMER_NOTICE:"
 
-try:
-    from transformers import AutoTokenizer
-except ImportError:
-    AutoTokenizer = None
+# Loaded by _load_auto_tokenizer() only when needed: transformers imports torch,
+# whose CUDA libraries can clash with those ONNX Runtime has already loaded.
+# On Windows, torch for CUDA 12 after cuDNN for CUDA 13 stops the worker with an
+# OSError at start-up.
+AutoTokenizer = None
 
 try:
     from tokenizers import Tokenizer
@@ -326,6 +327,20 @@ try:
     from redsan_doc_trimmer.model_resolver import resolve_model_dir
 except ImportError:
     resolve_model_dir = _standalone_resolve_model_dir
+
+
+def _load_auto_tokenizer():
+    """The transformers tokenizer, for a machine or model folder without the fast one."""
+    if AutoTokenizer is not None:
+        return AutoTokenizer
+    try:
+        from transformers import AutoTokenizer as auto_tokenizer
+    except ImportError as err:
+        raise RuntimeError(
+            "Neither 'tokenizers' nor 'transformers' is installed. "
+            "Please run: pip install 'tokenizers<1'"
+        ) from err
+    return auto_tokenizer
 
 
 def _detect_accelerators() -> set[str]:
@@ -608,14 +623,9 @@ def _trim_batch_with_provider(
         tokenizer.enable_padding(length=128, pad_id=1, pad_token="<pad>")
         tokenizer.enable_truncation(max_length=128)
         rust_tok = True
-    elif AutoTokenizer is not None:
-        tokenizer = AutoTokenizer.from_pretrained(str(dir_path))
-        rust_tok = False
     else:
-        raise RuntimeError(
-            "Neither 'tokenizers' nor 'transformers' is installed. "
-            "Please run: pip install tokenizers"
-        )
+        tokenizer = _load_auto_tokenizer().from_pretrained(str(dir_path))
+        rust_tok = False
 
     results = []
 
