@@ -23,7 +23,7 @@ This document describes how the `redsan-doc-trimmer` pipeline works and how to r
 3. **DrBERT Student Model (`src/redsan_doc_trimmer/train.py`)**:
    * Uses `Dr-BERT/DrBERT-7GB` pre-trained on French biomedical text.
    * Windowed context encoder: evaluates each target line with 2 preceding and 2 following context lines to handle broken OCR/ETL text.
-   * Asymmetric class-weighted loss (`clinical_weight = 10.0`): prioritizes clinical recall.
+   * Asymmetric class-weighted loss (`clinical_weight = 10.0`, and 12.0 for Students v2 and v3): prioritizes clinical recall.
    * Accelerated on your **NVIDIA GeForce RTX 3080 Laptop GPU** (30–35 seconds per training pass).
 
 4. **Active Learning & Hard-Negative Mining (`src/redsan_doc_trimmer/mining.py`)**:
@@ -72,7 +72,7 @@ python scripts/run_active_learning.py --seed_size 1000 --mine_top_k 500
 
 ## 3. Production Model & Active Learning Results
 
-Following weak supervision by an LLM teacher and **100% human-in-the-loop manual review of 500 mined edge cases**, Student v2 was fine-tuned on 1,500 curated documents (100,047 lines) on the NVIDIA RTX 3080 GPU.
+Following weak supervision by an LLM teacher and **100% human-in-the-loop manual review of 500 mined edge cases**, Student v2 was fine-tuned on 1,500 annotated documents (100,047 lines) on the NVIDIA RTX 3080 GPU.
 
 ### Student v3 on held-out lines
 * **Clinical Recall**: `98.43%` (about 1.6% of clinical lines were marked as boilerplate)
@@ -87,7 +87,7 @@ Following weak supervision by an LLM teacher and **100% human-in-the-loop manual
 
 ## 4. Large-Scale Benchmark on Unseen Cohorts
 
-Evaluated across **800 real hospital documents** from `D0840/docs` (65k document warehouse) and `denut.rds` (malnutrition patient cohort):
+Measured with Student v2 on 20 September 2026, and not repeated with v3, across **800 real hospital documents** from `D0840/docs` (65k document warehouse) and `denut.rds` (malnutrition patient cohort):
 * **Total prompt tokens saved**: **~171,600 prompt tokens** (-23.5% to -35.2% net token reduction).
 * **Transport Vouchers (`BT`, `ORDON7`)**: Student v3 learned transport-voucher boilerplate from the curated training slice. Vouchers and clinical letters with checkboxes use the same model inference path; there is no deterministic whole-document shortcut.
 * **Interactive Viewer**: [benchmark_viewer.html](file:///artifacts/benchmark_viewer.html) (color-coded side-by-side verification for 50 diverse documents).
