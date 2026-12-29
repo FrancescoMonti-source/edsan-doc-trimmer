@@ -24,7 +24,7 @@ In medical NLP, errors are not equal:
 * **Keeping boilerplate (False Negative)**: Harmless — it only costs a few extra prompt tokens in downstream LLM calls.
 * **Stripping clinical narrative (False Positive)**: **Fatal** — destroying a medication dosage (*"Kardegic 75mg"*), an allergy, or a diagnosis (*"pas de récidive d'AVC"*) corrupts patient history and downstream medical coding.
 
-> **Decision Policy:** *When in doubt, always keep the text.* Every stage of our training and inference is tuned to guarantee near-perfect recall on clinical content.
+> **Decision Policy:** *When in doubt, always keep the text.* Every stage of our training and inference is tuned to favor recall on clinical content.
 
 ---
 
@@ -56,10 +56,13 @@ Instead of manually labeling tens of thousands of lines from scratch, we used a 
                     LLM pre-annotation + 100% manual review by human
                                          │
                                          ▼
-                     [Step 5: Retrain Student v2 & Export ONNX]
+                            [Step 5: Retrain Student v2]
+                                         │
+                                         ▼
+             [Step 6: Add vouchers and letters, train Student v3, export ONNX]
                      Final artifact: model.onnx (442 MB)
-                     • 98.12% Clinical Recall
-                     • 97.89% Boilerplate Precision
+                     • 98.43% Clinical Recall
+                     • 98.39% Boilerplate Precision
                      • 100% Local, Fast & On-Premises
 ```
 
@@ -76,7 +79,7 @@ Labeling 100,000+ lines manually is prohibitively time-consuming. We used an LLM
 ### 3. Student Model Training (DrBERT)
 We trained a specialized student model using **DrBERT** (`Dr-BERT/DrBERT-7GB`), a language model pre-trained on French biomedical text:
 * **Context Windows**: Evaluates each line together with 2 lines before and 2 lines after, allowing the model to distinguish between a doctor's signature at the end of a note and an inline mention of a colleague.
-* **Asymmetric Class Weighting**: Penalizes errors on clinical text **10x more heavily** than errors on boilerplate.
+* **Asymmetric Class Weighting**: Penalizes errors on clinical text **10x more heavily** than errors on boilerplate (12x for Students v2 and v3).
 
 ### 4. Active Learning & Uncertainty Mining
 Instead of blindly labeling more random documents, Student v1 was run over thousands of unseen documents to find its own "blind spots." We mined the **500 hardest edge-case documents** where line predictions fell into the uncertainty zone ($p \in [0.35, 0.65]$).
@@ -85,7 +88,7 @@ Instead of blindly labeling more random documents, Student v1 was run over thous
 The 500 mined edge cases were pre-annotated by the LLM and then **100% manually curated line-by-line by a human expert** (adjusting 2,167 ambiguous spans). This produced an audited, gold-standard dataset specifically addressing difficult border cases (e.g. multi-line prescriptions, secretarial postscripts, complex hospital letterheads).
 
 ### 6. Final Training & ONNX Export
-Student v2 was retrained on the combined dataset (1,500 curated documents, 100,047 lines). The final model weights and tokenizer were exported to a standalone **ONNX** graph (`model.onnx`, 442 MB).
+Student v2 was retrained on the combined dataset (1,500 annotated documents, 100,047 lines). Student v3, the model in every release since v1.1.0, continues from Student v2 on the same dataset plus transport vouchers, clinical letters with checkboxes, and short trailing lines such as copies and typist initials (`scripts/prepare_v3_dataset.py`, `scripts/train_student_v3.py`). It replaced the deterministic rules that used to remove whole documents. The final model weights and tokenizer were exported to a standalone **ONNX** graph (`model.onnx`, 442 MB).
 
 ---
 
@@ -103,16 +106,20 @@ In production, the ONNX model runs completely on-premises inside the hospital ne
 
 ## Results & Performance
 
-### Holdout Validation Benchmark (20,010 lines)
-* **Clinical Recall**: `98.12%` *(The Cardinal Rule: clinical content is strictly preserved)*
-* **Boilerplate Precision**: `97.89%` *(Removed lines are guaranteed administrative boilerplate)*
-* **Macro F1**: `95.92%`
+### Student v3 on held-out lines
+* **Clinical Recall**: `98.43%` (about 1.6% of clinical lines were marked as boilerplate)
+* **Boilerplate Precision**: `98.39%` (about 1.6% of the lines marked for removal were clinical)
+* **Macro F1**: `96.00%`
+
+Student v2 scored 98.12%, 97.89% and 95.92% on 20,010 held-out lines.
+
+**Read these figures as optimistic.** The split is by line and not by document (`train_from_annotated_jsonl()`), so held-out lines come from documents the model also trained on, and each student starts from the previous one. Most labels come from the LLM teacher or, for the vouchers and letters added for v3, from rules; only the 500 mined documents were reviewed by a person. Recall over all clinical lines has not been measured on documents never seen in training. The only wider check is in commit 879a8d3: 324 letters with checkboxes, at most 80 of them used in training, none emptied, and their Poids, Motif and Conclusion lines kept.
 
 ### Real-World Token Reduction
-Evaluated across **800 real hospital documents** from the EDSAN warehouse:
+Measured with Student v2 on 20 September 2026, and not repeated with v3, across **800 real hospital documents** from the EDSAN warehouse:
 * **23.5% to 35.2% net token reduction** on full medical records.
-* **Prescriptions (`ORDON*`)**: Strips hospital banners and legal footnotes while preserving 100% of molecules, dosages, and administration schedules.
-* **Discharge & Consultation Summaries (`CRH*`, `CR2AAF`)**: Strips administrative headers and typist stamps while preserving all medical history, physical exams, and conclusions.
+* **Prescriptions (`ORDON*`)**: Strips hospital banners and legal footnotes and is meant to keep molecules, dosages, and administration schedules. The benchmark measures text reduction, not what was lost.
+* **Discharge & Consultation Summaries (`CRH*`, `CR2AAF`)**: Strips administrative headers and typist stamps and is meant to keep medical history, physical exams, and conclusions.
 
 ---
 
